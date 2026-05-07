@@ -164,26 +164,33 @@ def train_all_models(state_data):
     summary = {}
 
     for state, df in state_data.items():
+        print(f"--- Training models for {state} ---")
         results = {}
 
         for name in ["arima", "prophet", "xgboost"]:
             try:
                 model, metrics, info = globals()[f"train_{name}"](df)
                 results[name] = {"model": model, "metrics": metrics, "info": info}
-            except:
+                print(f"✅ {name.upper()} succeeded | RMSE: {metrics['RMSE']:.2f}")
+            except Exception as e:
+                print(f"❌ {name.upper()} failed | Error: {str(e)}")
                 continue
 
         try:
             _, metrics, info = train_lstm(df, state)
             results["lstm"] = {"model": None, "metrics": metrics, "info": info}
-        except:
+            print(f"✅ LSTM succeeded | RMSE: {metrics['RMSE']:.2f}")
+        except Exception as e:
+            print(f"❌ LSTM failed | Error: {str(e)}")
             pass
 
         if not results:
+            print(f"⚠️ No models succeeded for {state}\n")
             continue
 
         best = min(results, key=lambda x: score(results[x]["metrics"]))
         best_model = results[best]
+        print(f"🏆 Best model for {state}: {best.upper()} (RMSE: {best_model['metrics']['RMSE']:.2f})\n")
 
         path = f"{MODEL_DIR}/{state}.pkl"
 
@@ -199,7 +206,12 @@ def train_all_models(state_data):
                 "info": best_model["info"]
             }, path)
 
-        summary[state] = {"model": best}
+        all_metrics = {k: v["metrics"] for k, v in results.items()}
+
+        summary[state] = {
+            "model": best,
+            "all_metrics": all_metrics
+        }
 
     with open(f"{MODEL_DIR}/summary.json", "w") as f:
         json.dump(summary, f)

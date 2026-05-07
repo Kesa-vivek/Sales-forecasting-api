@@ -12,6 +12,7 @@ def load_and_prepare_data(path):
     })
 
     df["date"] = pd.to_datetime(df["date"], errors="coerce")
+    df["sales"] = df["sales"].astype(str).str.replace(",", "", regex=False)
     df["sales"] = pd.to_numeric(df["sales"], errors="coerce")
 
     df = df.dropna(subset=["date", "sales"])

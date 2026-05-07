@@ -13,6 +13,9 @@ def load_data(file_path: str) -> pd.DataFrame:
     # Rename
     df.columns = ["Date", "State", "Sales"]
 
+    df["Sales"] = df["Sales"].astype(str).str.replace(",", "", regex=False)
+    df["Sales"] = pd.to_numeric(df["Sales"], errors="coerce")
+
     return df
 
 

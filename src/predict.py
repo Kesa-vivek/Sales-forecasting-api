@@ -63,7 +63,7 @@ def forecast_lstm(info):
     if not os.path.exists(info.get("model_path", "")):
         return [0.0] * 8
 
-    model = load_model(info["model_path"])
+    model = load_model(info["model_path"], compile=False)
     scaler = joblib.load(info["scaler_path"])
 
     window = np.array(info["last_window"]).reshape(1, -1, 1)
